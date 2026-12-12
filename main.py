@@ -2,11 +2,35 @@ import tkinter as tk
 from anyx3py import get_connection, criar_tabela, inserir_manutencao, listar_manutencoes, atualizar_manutencao, excluir_manutencao, buscar_manutencao_por_id
 from tkinter import ttk, messagebox
 
+BG = "#37353E"  # Cor de fundo escuro
+CARD = "#44444E"  # Cor do card
+FG = "#D3DAD9"  # Cor do texto
+ACCENT = "#2A835F"  # Cor de destaque
+
 
 app = tk.Tk()
+app.configure(bg=BG)  # Define a cor de fundo da janela
+app.option_add("*Font", "{Segoe UI} 10")  # Define a fonte padrão para todos os widgets
+app.option_add("*Background", BG)  # Define a cor de fundo padrão para todos os widgets
+app.option_add("*Foreground", FG)  # Define a cor do texto padrão para todos os widgets
+app.option_add("*Entry.Background", CARD)  # Define a cor de fundo dos campos de entrada
+app.option_add("*Entry.Foreground", FG)  # Define a cor do texto dos campos de entrada
+app.option_add("*Entry.insertBackground", ACCENT)  # Define a cor do cursor nos campos de entrada
+app.option_add("*Button.Background", CARD)  # Define a cor de fundo dos botões
+app.option_add("*Button.Foreground", FG)  # Define a cor do texto dos botões    
+app.option_add("*Button.activeBackground", ACCENT)  # Define a cor de fundo dos botões quando ativos
+
+
+estilo = ttk.Style()
+estilo.theme_use("clam")  # Define o tema do ttk
+estilo.configure("Treeview", background=CARD,  fieldbackground=CARD, foreground=FG, rowheight=26, font=("Segoe UI", 10))  # Define o estilo da tabela
+estilo.configure("Treeview.Heading", background=BG, foreground=FG, font=("Segoe UI", 10, "bold"))   # Define o estilo do cabeçalho da tabela
+estilo.map("Treeview", background=[("selected", ACCENT)], foreground=[("selected", "#000000")])  # Define a cor de fundo da linha selecionada na tabela
+
+
 app.title("Anyx3")
-app.geometry("750x750")  # Define a resolução da janela
-titulo = tk.Label(app, text="Bem-vindo ao Anyx3!", font=("Arial", 16))
+app.geometry("900x750")  # Define a resolução da janela
+titulo = tk.Label(app, text="Bem-vindo ao Anyx3!", font=("Segoe UI", 18, "bold"))
 titulo.pack(pady=10)    
 
 valor_label = tk.Label(app, text="Valor:")
@@ -81,9 +105,6 @@ def salvar_formulario():
     listar_registros()  # Atualiza a lista de registros após salvar um novo
 
 
-botao = tk.Button(app, text="Salvar", command=salvar_formulario)
-botao.pack(pady=10)
-
 def listar_registros():
     conn = get_connection()
     criar_tabela(conn)
@@ -92,7 +113,9 @@ def listar_registros():
     for linha in tabela.get_children():
         tabela.delete(linha)
     for registro in registros:
-        tabela.insert("", "end", values=registro)
+        linha = list(registro)
+        linha[5] = f"R$ {linha[5]:.2f}".replace(",", "X").replace(".", ",").replace("X", ".")  # Formata o valor para R$ e substitui ponto por vírgula
+        tabela.insert("", "end", values=linha) #insere a copia
 
 def excluir_registro():
     selecionado = tabela.selection()
@@ -108,8 +131,6 @@ def excluir_registro():
     conn.close()
     listar_registros()  # Atualiza a lista de registros após excluir
 
-botao_excluir = tk.Button(app, text="Excluir", command=excluir_registro)
-botao_excluir.pack(pady=10)
 
 
 def carregar_registro():
@@ -143,8 +164,7 @@ def carregar_registro():
     data_entry.delete(0, tk.END)
     data_entry.insert(0, registro[1])  # Data
 
-botao_editar = tk.Button(app, text="Editar", command=carregar_registro)
-botao_editar.pack(pady=10)
+
 
 
 def salvar_edicao():
@@ -179,16 +199,28 @@ def salvar_edicao():
     conn.close()
     listar_registros()  # Atualiza a lista de registros após salvar a edição
 
-botao_salvar_edicao = tk.Button(app, text="Salvar Edição", command=salvar_edicao)
-botao_salvar_edicao.pack(pady=10)
+
+frame_botoes = tk.Frame(app)
+frame_botoes.pack(pady=10)
+frame_botao = tk.Button(frame_botoes, text="Salvar", command=salvar_formulario)
+frame_botao_excluir = tk.Button(frame_botoes, text="Excluir", command=excluir_registro)
+frame_botao_salvar_edicao = tk.Button(frame_botoes, text="Salvar Edição", command=salvar_edicao)
+frame_botao_editar = tk.Button(frame_botoes, text="Editar", command=carregar_registro)
+frame_botao.pack(side=tk.LEFT, padx=5)
+frame_botao_excluir.pack(side=tk.LEFT, padx=5)
+frame_botao_salvar_edicao.pack(side=tk.LEFT, padx=5)
+frame_botao_editar.pack(side=tk.LEFT, padx=5)
+
 
 
 colunas = ("ID", "Data", "Odômetro", "Categoria", "Item", "Valor", "Observação")
-tabela = ttk.Treeview(app, columns=colunas, show="headings")
+tabela = ttk.Treeview(app, columns=colunas, show="headings", displaycolumns=("Data", "Odômetro", "Categoria", "Item", "Valor", "Observação"))  # Define as colunas a serem exibidas
 for col in colunas:
     tabela.heading(col, text=col)
     tabela.column(col, width=100)  # Define a largura de cada tabela
-tabela.pack(pady=10)
+tabela.column("Observação", width=250)  # Define a largura da coluna Observação
+tabela.pack(pady=10, fill="both", expand=True)
+
 
 
 
