@@ -1,5 +1,5 @@
 import tkinter as tk
-from anyx3py import get_connection, criar_tabela, inserir_manutencao, listar_manutencoes, atualizar_manutencao, excluir_manutencao, buscar_manutencao_por_id
+from anyx3 import get_connection, criar_tabela, inserir_manutencao, listar_manutencoes, atualizar_manutencao, excluir_manutencao, buscar_manutencao_por_id
 from tkinter import ttk, messagebox
 
 BG = "#37353E"  # Cor de fundo escuro
@@ -114,7 +114,7 @@ def listar_registros():
         tabela.delete(linha)
     for registro in registros:
         linha = list(registro)
-        linha[5] = f"R$ {linha[5]:.2f}".replace(",", "X").replace(".", ",").replace("X", ".")  # Formata o valor para R$ e substitui ponto por vírgula
+        linha[5] = f"R$ {linha[5]:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")  # Formata o valor para R$ e substitui ponto por vírgula
         tabela.insert("", "end", values=linha) #insere a copia
 
 def excluir_registro():
